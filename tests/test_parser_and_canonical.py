@@ -23,16 +23,20 @@ from kp2ml.models import (
     ALL_DIRECTIVES,
     ALL_GUARD_KINDS,
     DEFAULT_COT_HTML,
+    KITTY_MODS_DIR,
     KittyEncodeError,
 )
 from kp2ml.parser import detect_kitty_encode, parse_mod_file, parse_mod_text
-
-KITTY_MODS_DIR = Path("/home/xlwz/Games/CoT/kitty-mods")
 
 
 class CanonicalIndexTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
+        if not Path(DEFAULT_COT_HTML).is_file():
+            raise unittest.SkipTest(
+                f"base CoT HTML not found: {DEFAULT_COT_HTML} "
+                "(set KP2ML_COT_HTML or KP2ML_GAME_DIR)"
+            )
         cls.index = load_canonical_index(DEFAULT_COT_HTML)
 
     def test_real_cot_html_counts(self) -> None:
@@ -635,6 +639,11 @@ class ParserTests(unittest.TestCase):
                 parse_mod_text("KE1:dGVzdA==\n", "memory.mod")
 
     def test_real_mod_files_parse_without_exception(self) -> None:
+        if not KITTY_MODS_DIR.is_dir():
+            self.skipTest(
+                f"kitty-mods directory not found: {KITTY_MODS_DIR} "
+                "(set KP2ML_KITTY_MODS_DIR or KP2ML_GAME_DIR)"
+            )
         files = sorted(KITTY_MODS_DIR.glob("*.mod"))
         self.assertGreaterEqual(len(files), 8)
         counts: dict[str, int] = {}

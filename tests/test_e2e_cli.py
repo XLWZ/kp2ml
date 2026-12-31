@@ -32,10 +32,13 @@ if str(ROOT) not in sys.path:
 from kp2ml.canonical import load_canonical_index  # noqa: E402
 from kp2ml.classifier import classify_directives  # noqa: E402
 from kp2ml.deps import resolve_mod_order  # noqa: E402
-from kp2ml.models import DEFAULT_COT_HTML, KittyEncodeError  # noqa: E402
+from kp2ml.models import (  # noqa: E402
+    COT_PACK_SCRIPT,
+    DEFAULT_COT_HTML,
+    KITTY_MODS_DIR,
+    KittyEncodeError,
+)
 from kp2ml.parser import parse_mod_file, parse_mod_text  # noqa: E402
-
-KITTY_MODS_DIR = Path(DEFAULT_COT_HTML).resolve().parent / "kitty-mods"
 
 
 # ---------------------------------------------------------------------------
@@ -164,7 +167,18 @@ def fail_lines(output: str) -> list[str]:
 
 def require_html(testcase: unittest.TestCase) -> None:
     if not Path(DEFAULT_COT_HTML).is_file():
-        testcase.skipTest(f"base CoT HTML not found: {DEFAULT_COT_HTML}")
+        testcase.skipTest(
+            f"base CoT HTML not found: {DEFAULT_COT_HTML} "
+            "(set KP2ML_COT_HTML or KP2ML_GAME_DIR)"
+        )
+
+
+def require_cot_pack(testcase: unittest.TestCase) -> None:
+    if not Path(COT_PACK_SCRIPT).is_file():
+        testcase.skipTest(
+            f"cot_pack.py not found: {COT_PACK_SCRIPT} "
+            "(set KP2ML_COT_PACK or KP2ML_GAME_DIR)"
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -627,6 +641,7 @@ class KittyEncodeRejectionTest(unittest.TestCase):
 
 class VerifyTier1RedlineTest(unittest.TestCase):
     def test_verify_tier1_flags_bom_leak_addons_and_falsy_replace(self) -> None:
+        require_cot_pack(self)
         with tempfile.TemporaryDirectory(prefix="kp2ml-badpkg-") as tmp:
             pkg = Path(tmp) / "BadPackage"
             pkg.mkdir()
@@ -666,7 +681,7 @@ class VerifyTier1RedlineTest(unittest.TestCase):
             (pkg / "boot.json").write_text(json.dumps(boot), encoding="utf-8")
             # UTF-8 BOM + host absolute path leak in the same script file.
             (pkg / "bad.js").write_text(
-                "\ufeff;window.Bad = 1; // /home/xlwz/Games/CoT/secret.js\n",
+                "\ufeff;window.Bad = 1; // /home/user/Game/secret.js\n",
                 encoding="utf-8",
             )
             # earlyload must start at byte 0 with an IIFE, not a leading ';'.

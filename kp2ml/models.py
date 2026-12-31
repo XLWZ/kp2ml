@@ -11,10 +11,21 @@ from enum import Enum
 from typing import Any
 
 
-DEFAULT_COT_HTML = "/home/xlwz/Games/CoT/CourseOfTemptation-ModLoader-v0.8.5e-2.101.1.html"
-DEFAULT_ECOSYSTEM_LINUX_ZIP = "/home/xlwz/Games/CoT/KittyEcosystem/KittyEcosystem_Linux.v1.zip"
-COT_PACK_SCRIPT = "/home/xlwz/Games/CoT/.agents/skills/cot-mod-dev/scripts/cot_pack.py"
-COT_SMOKE_SCRIPT = "/home/xlwz/Games/CoT/.agents/skills/cot-mod-testing/scripts/cot_smoke_check.mjs"
+from .paths import (
+    resolve_cot_html,
+    resolve_cot_pack_script,
+    resolve_cot_smoke_script,
+    resolve_ecosystem_zip,
+    resolve_kitty_mods_dir,
+)
+
+# Portable defaults: environment overrides + CoT-layout auto-discovery, with
+# no machine-specific absolute paths (see kp2ml.paths for the resolution order).
+DEFAULT_COT_HTML = str(resolve_cot_html())
+DEFAULT_ECOSYSTEM_LINUX_ZIP = str(resolve_ecosystem_zip())
+COT_PACK_SCRIPT = str(resolve_cot_pack_script())
+COT_SMOKE_SCRIPT = str(resolve_cot_smoke_script())
+KITTY_MODS_DIR = resolve_kitty_mods_dir()
 
 # Forbidden characters in ModZipReader.ts Twee2Passage regex:
 # /^(:: +((?:[^:"\\/\n\r\[\] ]+ *)+)...)/gm

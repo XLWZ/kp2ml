@@ -34,7 +34,11 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from kp2ml.models import COT_SMOKE_SCRIPT, DEFAULT_COT_HTML  # noqa: E402
+from kp2ml.models import (  # noqa: E402
+    COT_SMOKE_SCRIPT,
+    DEFAULT_COT_HTML,
+    KITTY_MODS_DIR,
+)
 
 TESTS_DIR = ROOT / "tests"
 TIER2_SCRIPT = TESTS_DIR / "test_tier2_runtime.mjs"
@@ -184,7 +188,16 @@ def run_tier3(all_real: bool = False) -> bool:
     print("=" * 72)
     game_html = Path(DEFAULT_COT_HTML)
     if not game_html.is_file():
-        print(f"FAIL: base game HTML not found: {game_html}")
+        print(
+            f"FAIL: base game HTML not found: {game_html} "
+            "(set KP2ML_COT_HTML or KP2ML_GAME_DIR)"
+        )
+        return False
+    if not Path(COT_SMOKE_SCRIPT).is_file():
+        print(
+            f"FAIL: cot_smoke_check.mjs not found: {COT_SMOKE_SCRIPT} "
+            "(set KP2ML_COT_SMOKE or KP2ML_GAME_DIR)"
+        )
         return False
     base = game_html.resolve().parent
     missing = [name for name in COEXISTENCE_ZIPS if not (base / name).is_file()]
@@ -238,7 +251,7 @@ def run_tier3(all_real: bool = False) -> bool:
             )
 
         # ---- 2) real standalone kitty-mods --------------------------------
-        mods_dir = base / "kitty-mods"
+        mods_dir = Path(KITTY_MODS_DIR)
         if mods_dir.is_dir():
             if all_real:
                 real_mods = sorted(

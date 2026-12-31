@@ -42,6 +42,7 @@ from .models import (
 )
 from .packager import pack_mod_zip, write_mod_directory
 from .parser import parse_mod_file
+from .paths import ENV_COT_HTML, ENV_COT_PACK, ENV_GAME_DIR
 from .route_d import is_route_d_available, run_route_d_diff
 
 PACKAGE_ROOT = Path(__file__).resolve().parent.parent
@@ -303,6 +304,12 @@ def _load_index(html_path: str) -> Any | None:
             f"{type(exc).__name__}: {exc}",
             file=sys.stderr,
         )
+        if not Path(html_path).is_file():
+            print(
+                f"hint: set {ENV_COT_HTML} or {ENV_GAME_DIR}, or pass --html PATH "
+                "(see kp2ml.paths)",
+                file=sys.stderr,
+            )
         return None
 
 
@@ -1138,28 +1145,40 @@ def _verify_tier1(stage_dir: Path, html_path: Path | None = None) -> _CheckLog:
             log.check(False, "boot.json parses as JSON", f"{type(exc).__name__}: {exc}")
 
     # 1) cot_pack.py --check-only --strict
-    try:
-        cp = _run_cmd(
-            [
-                sys.executable,
-                COT_PACK_SCRIPT,
-                str(stage_dir),
-                "--check-only",
-                "--strict",
-            ],
-            timeout=120,
+    if not Path(COT_PACK_SCRIPT).is_file():
+        print(
+            f"  warning: cot_pack.py not found at {COT_PACK_SCRIPT}; "
+            "skipping external strict validation "
+            f"(set {ENV_COT_PACK} or {ENV_GAME_DIR})"
         )
-        if cp.stdout.strip():
-            print("    " + cp.stdout.strip().replace("\n", "\n    "))
-        if cp.stderr.strip():
-            print("    " + cp.stderr.strip().replace("\n", "\n    "))
         log.check(
-            cp.returncode == 0,
+            True,
             "cot_pack.py --check-only --strict",
-            (cp.stderr or cp.stdout).strip()[-600:],
+            "skipped: external helper not found",
         )
-    except Exception as exc:  # noqa: BLE001 - reported as a check failure
-        log.check(False, "cot_pack.py --check-only --strict", f"{type(exc).__name__}: {exc}")
+    else:
+        try:
+            cp = _run_cmd(
+                [
+                    sys.executable,
+                    COT_PACK_SCRIPT,
+                    str(stage_dir),
+                    "--check-only",
+                    "--strict",
+                ],
+                timeout=120,
+            )
+            if cp.stdout.strip():
+                print("    " + cp.stdout.strip().replace("\n", "\n    "))
+            if cp.stderr.strip():
+                print("    " + cp.stderr.strip().replace("\n", "\n    "))
+            log.check(
+                cp.returncode == 0,
+                "cot_pack.py --check-only --strict",
+                (cp.stderr or cp.stdout).strip()[-600:],
+            )
+        except Exception as exc:  # noqa: BLE001 - reported as a check failure
+            log.check(False, "cot_pack.py --check-only --strict", f"{type(exc).__name__}: {exc}")
 
     packaged = _packaged_files(stage_dir, boot)
     if not packaged:

@@ -23,6 +23,7 @@ from kp2ml.canonical import load_canonical_index
 from kp2ml.classifier import classify_directives, generate_migration_report
 from kp2ml.emitter import emit_mod_package
 from kp2ml.models import (
+    COT_PACK_SCRIPT,
     BlacklistReason,
     CanonicalIndex,
     ClassifiedDirective,
@@ -38,6 +39,15 @@ from kp2ml.models import (
 from kp2ml.packager import pack_mod_zip, write_mod_directory
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+def require_cot_pack(testcase: unittest.TestCase) -> None:
+    if not Path(COT_PACK_SCRIPT).is_file():
+        testcase.skipTest(
+            f"cot_pack.py not found: {COT_PACK_SCRIPT} "
+            "(set KP2ML_COT_PACK or KP2ML_GAME_DIR)"
+        )
+
 
 FIXTURE_HTML = r"""<!doctype html>
 <html><head><title>Fixture CoT</title>
@@ -1128,6 +1138,7 @@ class PackagingTests(BaseKp2mlTest):
         return pkg
 
     def test_full_package_passes_cot_pack_strict(self) -> None:
+        require_cot_pack(self)
         pkg = self.make_rich_package()
         with tempfile.TemporaryDirectory(prefix="kp2ml-pack-") as d:
             out_dir = Path(d) / "mod"
@@ -1202,6 +1213,7 @@ class PackagingTests(BaseKp2mlTest):
             self.assertIn("Line one\nLine two", (root / "README.md").read_text())
 
     def test_pack_strict_failure_raises_runtime_error(self) -> None:
+        require_cot_pack(self)
         pkg = self.make_rich_package()
         pkg.boot_json["scriptFileList"] = ["src/missing-file.js"]
         with tempfile.TemporaryDirectory(prefix="kp2ml-fail-") as d:
@@ -1472,6 +1484,7 @@ class AdditionalEmitterTests(BaseKp2mlTest):
         self.assertTrue(css.index(".a {") < css.index(".b {"))
 
     def test_pack_mod_zip_default_output_path(self) -> None:
+        require_cot_pack(self)
         pkg, _ = self.emit([make_directive("add_css", replace=".x { color: teal; }")])
         with tempfile.TemporaryDirectory(prefix="kp2ml-default-") as d:
             zp, notes = pack_mod_zip(pkg, Path(d) / "mod", run_cot_pack_strict=True)
@@ -2059,6 +2072,7 @@ class AuditRegressionTests(BaseKp2mlTest):
 
 class ParserIntegrationTests(BaseKp2mlTest):
     def test_parse_convert_pack_integration(self) -> None:
+        require_cot_pack(self)
         from kp2ml.parser import parse_mod_text
 
         mod_text = "\n".join(

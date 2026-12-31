@@ -46,6 +46,29 @@ emitter（EmittedPackage）──► packager（write_mod_directory + determinis
 | 路线 D（可选） | `KittyEcosystem_Linux.v1.zip`（`--ecosystem-zip`），非 Linux 平台传入对应平台 zip |
 | 共存测试 zip（仅 Tier 3 `--with-coexistence`） | 基准 HTML 同目录下的 `WhoIsHere-1.0.0.mod.zip` 与 `ModI18N-0.8.5e-chs-1.0.0.mod.zip` |
 
+### 外部资源路径
+
+仓库不内置 CoT 游戏资源与外部校验脚本，也不包含任何宿主机绝对路径。路径按以下优先级解析（见 `kp2ml/paths.py`）：
+
+1. 专用环境变量：`KP2ML_COT_HTML`、`KP2ML_ECOSYSTEM_ZIP`、`KP2ML_COT_PACK`、`KP2ML_COT_SMOKE`、`KP2ML_KITTY_MODS_DIR`
+2. `KP2ML_GAME_DIR`（指向包含 CoT 资源的根目录）
+3. 自动探测：从项目根目录、当前工作目录逐级向上查找标准 CoT 目录布局（基准 HTML、`kitty-mods/`、`KittyEcosystem/`、`.agents/skills/...`）
+4. 未找到时回退到项目根目录下的同名相对路径（缺资源时 CLI 会报错并提示设置哪个环境变量）
+
+在任意位置 clone 后指定资源位置即可：
+
+```bash
+git clone git@github.com:XLWZ/kp2ml.git
+cd kp2ml
+# 方式一：指定资源根目录（含 HTML / kitty-mods / KittyEcosystem / .agents）
+export KP2ML_GAME_DIR=/path/to/CoT
+# 方式二：分别指定
+export KP2ML_COT_HTML=/path/to/CourseOfTemptation-ModLoader-v0.8.5e-2.101.1.html
+export KP2ML_COT_PACK=/path/to/cot_pack.py
+```
+
+若外部 `cot_pack.py` 不存在：`convert` 仍会生成 `.mod.zip`，但会输出跳过 strict 校验的警告；`verify --tier 1` 也会将该检查标记为跳过。设置 `KP2ML_COT_PACK`（或 `KP2ML_GAME_DIR`）即可启用外部校验。
+
 无需 `pip install`。在项目根目录直接运行：
 
 ```bash
@@ -230,6 +253,7 @@ python3 tests/run_all_tests.py --tier3   # 追加 Tier 3（合成全功能 mod +
 tools/kp2ml/
 ├── kp2ml/
 │   ├── models.py        # 共享 IR、指令/守卫/分级/黑名单常量与数据类
+│   ├── paths.py         # 外部 CoT 资源路径解析（环境变量 + 自动探测）
 │   ├── canonical.py     # 基准 HTML 只读索引（75 JS / 11 CSS / 5562 Passage）
 │   ├── parser.py        # .mod/.kdiff/.patch 超集解析器 + KittyEncode 拒绝
 │   ├── deps.py          # Phase 0 依赖拓扑与跨 mod inner replacement

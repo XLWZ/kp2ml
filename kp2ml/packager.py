@@ -65,9 +65,16 @@ def _safe_stem(name: str) -> str:
 
 
 def _run_cot_pack_strict(root: Path) -> list[str]:
+    script = Path(COT_PACK_SCRIPT)
+    if not script.is_file():
+        return [
+            "cot_pack.py not found at "
+            f"{script}; skipped external --check-only --strict validation "
+            "(set KP2ML_COT_PACK or KP2ML_GAME_DIR to enable it)"
+        ]
     cmd = [
         sys.executable,
-        str(COT_PACK_SCRIPT),
+        str(script),
         str(root),
         "--check-only",
         "--strict",
