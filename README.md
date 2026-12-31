@@ -1,5 +1,7 @@
 # kp2ml
 
+[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](./LICENSE)
+
 KittyPatcher / KittyEcosystem v1（`.mod` / `.kdiff` / `.patch`）→ Course of Temptation **ModLoader**（`.mod.zip`）混合编译器。
 
 > 设计依据：`docs/KittyPatcher-to-ModLoader-Feasibility-Report.md`（v2.0 SSOT）。
@@ -243,3 +245,15 @@ tools/kp2ml/
     ├── test_tier2_runtime.mjs
     └── run_all_tests.py
 ```
+
+---
+
+## 8. 许可证
+
+本项目采用 **MIT + No Capture License（MITNC-1.1）**，全文见 [LICENSE](./LICENSE)。
+
+- SPDX 标识符：`LicenseRef-MITNC-1.1`
+- `NC` 指 **No Capture**，不是 NonCommercial：非排除方的商业使用、fork 与转售均不受限。
+- 该许可证属于 **source-available**，并非 OSI 开源许可；被排除的 AI 实验机构及其关联方不获得授权。
+- 复制或分发本项目时请保留 `LICENSE`、版权声明与 SPDX 标识符。
+

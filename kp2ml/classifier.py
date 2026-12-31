@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-MITNC-1.1
+# Rights-Reserved: TDM reserved under EU 2019/790 Art. 4(3), subject to LICENSE
 """Directive classifier for kp2ml: T1/T2/T3 tiers, Route D gatekeeping, report.
 
 The classifier consumes parsed KittyPatcher directives plus the canonical CoT

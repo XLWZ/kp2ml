@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: LicenseRef-MITNC-1.1
+# Rights-Reserved: TDM reserved under EU 2019/790 Art. 4(3), subject to LICENSE
 """Run the kp2ml test tiers.
 
 * Tier 1 -- all Python unittest files under ``tests/`` (including the CLI E2E

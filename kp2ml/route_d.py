@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-MITNC-1.1
+# Rights-Reserved: TDM reserved under EU 2019/790 Art. 4(3), subject to LICENSE
 """Route D: controlled KittyEcosystem v1 (C#) local-diff coprocessor.
 
 Only a strict AST whitelist (single-mod, no dynamic guards, no blacklist hit)
